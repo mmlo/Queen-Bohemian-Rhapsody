@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bohemian Rhapsody · Queen | Astra 3D</title>
+<meta name="theme-color" content="#0b0b13">
+<meta name="description" content="Explore piano, vozes, guitarra, baixo e bateria de Bohemian Rhapsody em 3D. Ouça a gravação, isole pistas e compare com uma transcrição musical estimada.">
+<link rel="icon" href="data:,">
+<style>/*CSS*/</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="star" viewBox="0 0 48 48"><g stroke="currentColor" fill="none"><circle cx="24" cy="24" r="16"/><ellipse cx="24" cy="24" rx="24" ry="7" transform="rotate(-34 24 24)"/></g><path fill="currentColor" d="M24 1Q25 22 39 24Q25 26 24 47Q23 26 9 24Q23 22 24 1"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></symbol>
+<symbol id="wire" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5v10l9 5m-18 0 9-5v10M3 7l9 5 9-5"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="vol" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q6 7 0 14"/></symbol>
+<symbol id="soloIcon" viewBox="0 0 24 24"><path d="M3 17v-5a9 9 0 1 1 18 0v5M3 13h4v7H5q-2 0-2-3Zm18 0h-4v7h2q2 0 2-3Z"/></symbol>
+<symbol id="playIcon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8z"/></symbol>
+<symbol id="pauseIcon" viewBox="0 0 24 24"><path stroke-width="4" d="M7 4v16M17 4v16"/></symbol>
+</defs></svg>
+<header>
+ <div class="brand"><svg><use href="#star"/></svg>ASTRA</div>
+ <div class="record"><h1>Bohemian Rhapsody</h1><p>Queen <span>·</span> A Night at the Opera <span>·</span> 1975</p></div>
+ <div class="switch" id="modes"><button data-mode="original" class="on">Original</button><button data-mode="stems">Pistas</button><button data-mode="synth">Recriação</button></div>
+ <button id="info" aria-label="Ajuda e arquivos" title="Ajuda e arquivos">i</button><button id="full" title="Tela cheia" aria-label="Tela cheia"><svg><use href="#expand"/></svg></button>
+</header>
+<main>
+ <section class="performance">
+  <div class="scene">
+   <canvas id="three" aria-label="Modelo 3D. Arraste para girar e use o scroll para aproximar."></canvas>
+   <canvas id="overview" hidden aria-label="Mapa das seis pistas ao longo da música"></canvas>
+   <div class="sceneHead">
+    <div><div class="caption" id="chapter"></div><h2 id="focus">Vozes</h2></div>
+    <div class="views"><button id="auto" class="on">Auto</button><button id="map">Mapa</button></div>
+   </div>
+   <div class="tools"><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="frameView" title="Malha 3D" aria-label="Malha 3D"><svg><use href="#wire"/></svg></button><button id="home" title="Restaurar câmera" aria-label="Restaurar câmera"><svg><use href="#reset"/></svg></button></div>
+   <div id="sceneFoot"><button id="cam" title="Alternar câmera"><svg><use href="#camera"/></svg><span id="angle">Quarteto</span> ›</button><span id="hint">Arraste para girar</span><button id="jump">Próxima nota ›</button></div>
+   <div id="toast" hidden role="status"></div>
+  </div>
+  <div class="readout">
+   <div class="headRow"><span id="laneTitle" class="caption"></span><b id="live"></b><span id="detail"></span><button id="loopNote" title="Repetir passagem de seis segundos">↻ 6 s</button></div>
+   <canvas id="roll" aria-label="Notas sincronizadas. Toque em um ponto para buscar."></canvas>
+  </div>
+ </section>
+ <aside>
+  <div class="headRow"><h2>Mixer</h2><button id="clear"><svg><use href="#reset"/></svg> Redefinir</button></div>
+  <div id="tracks"></div>
+  <div class="explain"><p id="modeText"></p><div id="sub"></div></div>
+ </aside>
+</main>
+<footer>
+ <nav id="sections" aria-label="Passagens musicais"></nav>
+ <canvas id="wave" tabindex="0" role="slider" aria-label="Posição na música" aria-valuemin="0" aria-valuemax="359"></canvas>
+ <div class="transport">
+  <span class="time"><strong id="clock">0:02</strong> / 5:59</span>
+  <div class="center">
+   <button id="again" title="Voltar ao início" aria-label="Voltar ao início"><svg viewBox="0 0 20 20"><path d="M4 4v12M16 5 7 10l9 5z" fill="currentColor"/></svg></button>
+   <button id="prev" title="Voltar 10 segundos">−10</button><button id="play" aria-label="Reproduzir"><svg><use id="playUse" href="#playIcon"/></svg></button><button id="next" title="Avançar 10 segundos">+10</button>
+   <button id="repeat" title="Marcar início e fim da repetição">A–B</button>
+  </div>
+  <div class="sound"><select id="rate" aria-label="Velocidade"><option value=".5">0,5×</option><option value=".75">0,75×</option><option selected value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select>
+   <button id="quiet" aria-label="Silenciar"><svg><use href="#vol"/></svg></button><input id="volume" aria-label="Volume geral" type="range" min="0" max="1" step=".01" value=".88"></div>
+ </div>
+</footer>
+<dialog id="help">
+ <button id="close" aria-label="Fechar">×</button>
+ <div class="caption">Astra · Estúdio 3D</div>
+ <h2>Bohemian Rhapsody</h2>
+ <p>Escolha um instrumento no mixer para ver o modelo. Clique no nome da câmera para mudar o ângulo. O modo Auto troca de instrumento durante a música. O Mapa mostra as seis pistas e permite ir direto a um trecho.</p>
+ <h3>O que você está ouvindo</h3>
+ <p><b>Original</b> toca o MP3 enviado. <b>Pistas</b> combina seis arquivos estéreo separados com Demucs. Há vazamento entre instrumentos. “Outros” reúne efeitos e material que o modelo não classificou.</p>
+ <p><b>Recriação</b> sintetiza a transcrição no navegador. As vozes são timbres sem palavras. As linhas do quarteto representam registros estimados, sem identificar cantores. Os medidores vêm das pistas. Notas, curvas, posições das mãos e peças de bateria são aproximações.</p>
+ <p>Espaço toca ou pausa. As setas avançam ou voltam 5 segundos. C alterna a câmera. Marque A e depois B para repetir um trecho. Clique outra vez para sair.</p>
+ <h3 id="count"></h3>
+ <div class="downloads"><a id="midi" download="Bohemian-Rhapsody.mid">Baixar MIDI</a><a id="json" download="Bohemian-Rhapsody.json">Análise JSON</a><a id="offline" href="Astra-Bohemian-Rhapsody-3D.html" download>HTML offline</a></div>
+ <p>Projeto de estudo independente. Gravação e composição pertencem aos respectivos titulares.</p>
+</dialog>
+<!--LIBRARY-->
+<script>
+'use strict'
+/*DATA*/
+/*APP*/
+</script>
+</body>
+</html>
